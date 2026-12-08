@@ -1,0 +1,334 @@
+
+========================================
+PRACTICAL 3: RIPng
+========================================
+
+AIM:
+Implement RIPng (RIP Next Generation)
+routing protocol using IPv6.
+
+
+========================================
+STEP 1: CONFIGURE IPv6 ADDRESSES
+========================================
+
+
+----------------------------------------
+R1 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+ipv6 unicast-routing
+
+interface serial 0/0
+ipv6 address 2001:DB8:12::1/64
+no shutdown
+exit
+
+interface serial 0/1
+ipv6 address 2001:DB8:13::1/64
+no shutdown
+exit
+
+interface fastethernet 0/1
+ipv6 address 2001:DB8:15::1/64
+no shutdown
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R2 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+ipv6 unicast-routing
+
+interface serial 0/0
+ipv6 address 2001:DB8:12::2/64
+no shutdown
+exit
+
+interface serial 0/1
+ipv6 address 2001:DB8:24::2/64
+no shutdown
+exit
+
+interface fastethernet 0/0
+ipv6 address 2001:DB8:25::2/64
+no shutdown
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R3 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+ipv6 unicast-routing
+
+interface serial 0/1
+ipv6 address 2001:DB8:13::3/64
+no shutdown
+exit
+
+interface serial 0/0
+ipv6 address 2001:DB8:34::3/64
+no shutdown
+exit
+
+interface fastethernet 1/0
+ipv6 address 2001:DB8:35::3/64
+no shutdown
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R4 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+ipv6 unicast-routing
+
+interface serial 0/1
+ipv6 address 2001:DB8:24::4/64
+no shutdown
+exit
+
+interface serial 0/0
+ipv6 address 2001:DB8:34::4/64
+no shutdown
+exit
+
+interface fastethernet 2/0
+ipv6 address 2001:DB8:45::4/64
+no shutdown
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R5 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+ipv6 unicast-routing
+
+interface fastethernet 0/0
+ipv6 address 2001:DB8:25::5/64
+no shutdown
+exit
+
+interface fastethernet 0/1
+ipv6 address 2001:DB8:15::5/64
+no shutdown
+exit
+
+interface fastethernet 1/0
+ipv6 address 2001:DB8:35::5/64
+no shutdown
+exit
+
+interface fastethernet 2/0
+ipv6 address 2001:DB8:45::5/64
+no shutdown
+exit
+
+end
+write memory
+
+
+========================================
+STEP 2: VERIFY IPv6 INTERFACES
+========================================
+
+On ALL routers:
+
+show ipv6 interface brief
+
+Check that all connected interfaces
+are up/up.
+
+
+========================================
+STEP 3: CONFIGURE RIPng
+========================================
+
+RIPng PROCESS NAME:
+RIPNG-PROCESS
+
+
+----------------------------------------
+R1 RIPng CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+ipv6 router rip RIPNG-PROCESS
+exit
+
+interface serial 0/0
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+interface serial 0/1
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+interface fastethernet 0/1
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R2 RIPng CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+ipv6 router rip RIPNG-PROCESS
+exit
+
+interface serial 0/0
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+interface serial 0/1
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+interface fastethernet 0/0
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R3 RIPng CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+ipv6 router rip RIPNG-PROCESS
+exit
+
+interface serial 0/1
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+interface serial 0/0
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+interface fastethernet 1/0
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R4 RIPng CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+ipv6 router rip RIPNG-PROCESS
+exit
+
+interface serial 0/1
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+interface serial 0/0
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+interface fastethernet 2/0
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R5 RIPng CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+ipv6 router rip RIPNG-PROCESS
+exit
+
+interface fastethernet 0/0
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+interface fastethernet 0/1
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+interface fastethernet 1/0
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+interface fastethernet 2/0
+ipv6 rip RIPNG-PROCESS enable
+exit
+
+end
+write memory
+
+
+========================================
+STEP 4: FINAL VERIFICATION
+========================================
+
+On ALL routers:
+
+show ipv6 interface brief
+show ipv6 route
+show ipv6 protocols
+
+To test connectivity:
+
+ping ipv6 2001:DB8:45::5
+
+Expected:
+IPv6 routes should appear in the
+routing table with the letter R.
+
+Ping should succeed between routers.
+========================================
