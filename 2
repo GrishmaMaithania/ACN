@@ -1,0 +1,238 @@
+
+========================================
+PRACTICAL 2: RIP ROUTING
+========================================
+
+AIM:
+Implement Dynamic Routing Protocol (RIP)
+and configure RIPv1 and RIPv2.
+
+
+========================================
+PART A: RIP VERSION 1 (RIPv1)
+========================================
+
+
+----------------------------------------
+R1 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+router rip
+version 1
+network 192.168.12.0
+network 192.168.13.0
+network 10.10.15.0
+
+end
+write memory
+
+
+----------------------------------------
+R2 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+router rip
+version 1
+network 192.168.12.0
+network 192.168.24.0
+network 172.16.25.0
+
+end
+write memory
+
+
+----------------------------------------
+R3 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+router rip
+version 1
+network 192.168.13.0
+network 192.168.34.0
+network 10.10.53.0
+
+end
+write memory
+
+
+----------------------------------------
+R4 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+router rip
+version 1
+network 192.168.24.0
+network 192.168.34.0
+network 172.16.54.0
+
+end
+write memory
+
+
+----------------------------------------
+R5 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+router rip
+version 1
+network 172.16.25.0
+network 172.16.54.0
+network 10.10.15.0
+network 10.10.53.0
+
+end
+write memory
+
+
+========================================
+VERIFY RIPv1
+========================================
+
+On ALL routers:
+
+show ip route rip
+show ip protocols
+show ip route
+
+ping <destination IP address>
+
+
+========================================
+PART B: RIP VERSION 2 (RIPv2)
+========================================
+
+If RIPv1 is already configured, remove it
+before configuring RIPv2.
+
+On ALL routers:
+
+enable
+configure terminal
+no router rip
+exit
+
+
+----------------------------------------
+R1 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+router rip
+version 2
+no auto-summary
+network 192.168.12.0
+network 192.168.13.0
+network 10.10.15.0
+
+end
+write memory
+
+
+----------------------------------------
+R2 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+router rip
+version 2
+no auto-summary
+network 192.168.12.0
+network 192.168.24.0
+network 172.16.25.0
+
+end
+write memory
+
+
+----------------------------------------
+R3 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+router rip
+version 2
+no auto-summary
+network 192.168.13.0
+network 192.168.34.0
+network 10.10.53.0
+
+end
+write memory
+
+
+----------------------------------------
+R4 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+router rip
+version 2
+no auto-summary
+network 192.168.24.0
+network 192.168.34.0
+network 172.16.54.0
+
+end
+write memory
+
+
+----------------------------------------
+R5 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+router rip
+version 2
+no auto-summary
+network 172.16.25.0
+network 172.16.54.0
+network 10.10.15.0
+network 10.10.53.0
+
+end
+write memory
+
+
+========================================
+FINAL VERIFICATION
+========================================
+
+On ALL routers:
+
+show ip route rip
+show ip protocols
+show ip route
+
+ping <destination IP address>
+
+Expected:
+RIP routes should appear in the routing
+table with the letter R.
+
+Ping should succeed between routers.
+========================================
