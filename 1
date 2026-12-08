@@ -1,0 +1,272 @@
+========================================
+PRACTICAL 1: STATIC ROUTING
+========================================
+
+STEP 1: CONFIGURE IP ADDRESSES
+
+
+----------------------------------------
+R1 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+interface serial 0/0
+ip address 192.168.12.1 255.255.255.0
+no shutdown
+exit
+
+interface serial 0/1
+ip address 192.168.13.1 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 0/1
+ip address 10.10.15.1 255.255.255.0
+no shutdown
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R2 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+interface serial 0/0
+ip address 192.168.12.2 255.255.255.0
+no shutdown
+exit
+
+interface serial 0/1
+ip address 192.168.24.2 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 0/0
+ip address 172.16.25.2 255.255.255.0
+no shutdown
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R3 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+interface serial 0/1
+ip address 192.168.13.3 255.255.255.0
+no shutdown
+exit
+
+interface serial 0/0
+ip address 192.168.34.3 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 1/0
+ip address 10.10.53.3 255.255.255.0
+no shutdown
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R4 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+interface serial 0/1
+ip address 192.168.24.4 255.255.255.0
+no shutdown
+exit
+
+interface serial 0/0
+ip address 192.168.34.4 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 2/0
+ip address 172.16.54.4 255.255.255.0
+no shutdown
+exit
+
+end
+write memory
+
+
+----------------------------------------
+R5 CONFIGURATION
+----------------------------------------
+
+enable
+configure terminal
+
+interface fastethernet 0/1
+ip address 10.10.15.5 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 0/0
+ip address 172.16.25.5 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 1/0
+ip address 10.10.53.5 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 2/0
+ip address 172.16.54.5 255.255.255.0
+no shutdown
+exit
+
+end
+write memory
+
+
+========================================
+STEP 2: CHECK INTERFACES
+========================================
+
+On ALL routers:
+
+show ip interface brief
+
+All connected interfaces should show:
+Status: up
+Protocol: up
+
+If a serial interface is down, configure
+clock rate 64000 on the DCE side:
+
+configure terminal
+interface serial 0/0
+clock rate 64000
+no shutdown
+exit
+
+
+========================================
+STEP 3: CONFIGURE STATIC ROUTING
+========================================
+
+
+----------------------------------------
+R1 STATIC ROUTES
+----------------------------------------
+
+enable
+configure terminal
+
+ip route 192.168.24.0 255.255.255.0 192.168.12.2
+ip route 192.168.34.0 255.255.255.0 192.168.13.3
+ip route 10.10.53.0 255.255.255.0 10.10.15.5
+ip route 172.16.25.0 255.255.255.0 10.10.15.5
+ip route 172.16.54.0 255.255.255.0 10.10.15.5
+
+end
+write memory
+
+
+----------------------------------------
+R2 STATIC ROUTES
+----------------------------------------
+
+enable
+configure terminal
+
+ip route 192.168.13.0 255.255.255.0 192.168.12.1
+ip route 192.168.34.0 255.255.255.0 192.168.24.4
+ip route 10.10.15.0 255.255.255.0 172.16.25.5
+ip route 10.10.53.0 255.255.255.0 172.16.25.5
+ip route 172.16.54.0 255.255.255.0 172.16.25.5
+
+end
+write memory
+
+
+----------------------------------------
+R3 STATIC ROUTES
+----------------------------------------
+
+enable
+configure terminal
+
+ip route 192.168.12.0 255.255.255.0 192.168.13.1
+ip route 192.168.24.0 255.255.255.0 192.168.34.4
+ip route 10.10.15.0 255.255.255.0 10.10.53.5
+ip route 172.16.25.0 255.255.255.0 10.10.53.5
+ip route 172.16.54.0 255.255.255.0 10.10.53.5
+
+end
+write memory
+
+
+----------------------------------------
+R4 STATIC ROUTES
+----------------------------------------
+
+enable
+configure terminal
+
+ip route 192.168.12.0 255.255.255.0 192.168.24.2
+ip route 192.168.13.0 255.255.255.0 192.168.34.3
+ip route 10.10.15.0 255.255.255.0 172.16.54.5
+ip route 10.10.53.0 255.255.255.0 172.16.54.5
+ip route 172.16.25.0 255.255.255.0 172.16.54.5
+
+end
+write memory
+
+
+----------------------------------------
+R5 STATIC ROUTES
+----------------------------------------
+
+enable
+configure terminal
+
+ip route 192.168.12.0 255.255.255.0 10.10.15.1
+ip route 192.168.13.0 255.255.255.0 10.10.15.1
+ip route 192.168.34.0 255.255.255.0 172.16.54.4
+ip route 192.168.24.0 255.255.255.0 172.16.25.2
+
+end
+write memory
+
+
+========================================
+STEP 4: VERIFICATION
+========================================
+
+On ALL routers:
+
+show ip interface brief
+
+show ip route
+
+show ip route static
+
+ping <destination IP address>
+
+Example:
+R1# ping 172.16.54.5
+
+Expected result:
+Success rate should be 100 percent.
