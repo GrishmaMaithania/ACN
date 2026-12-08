@@ -1,0 +1,446 @@
+========================================================
+PRACTICAL 10: STATIC NAT AND DYNAMIC NAT
+========================================================
+
+TOPOLOGY:
+
+PC-R2 ---- R2 ---- R1 ---- R5 ---- R4 ---- R3 ---- PC-R3
+             LAN    NAT    Transit   NAT    LAN
+
+R1 = NAT Router (Inside: R2, Outside: R5)
+R4 = NAT Router (Inside: R3, Outside: R5)
+R5 = Transit Router
+
+STATIC NAT:
+R1: 192.168.2.10  ---> 10.10.15.100
+R4: 192.168.3.10  ---> 172.16.54.100
+
+DYNAMIC NAT:
+R1 pool: 10.10.15.101 - 10.10.15.110
+R4 pool: 172.16.54.101 - 172.16.54.110
+
+NOTE:
+Check interface names using:
+show ip interface brief
+
+Use your actual interface names if different.
+
+
+========================================================
+STEP 1: CONFIGURE R1
+========================================================
+
+enable
+configure terminal
+
+interface Serial0/0
+ description TO-R2-INSIDE
+ ip address 192.168.12.1 255.255.255.0
+ ip nat inside
+ no shutdown
+exit
+
+interface FastEthernet0/1
+ description TO-R5-OUTSIDE
+ ip address 10.10.15.1 255.255.255.0
+ ip nat outside
+ no shutdown
+exit
+
+end
+write memory
+
+
+========================================================
+STEP 2: CONFIGURE R2
+========================================================
+
+enable
+configure terminal
+
+interface Serial0/0
+ description TO-R1
+ ip address 192.168.12.2 255.255.255.0
+ no shutdown
+exit
+
+interface GigabitEthernet0/0
+ description CUSTOMER-LAN-R2
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+exit
+
+end
+write memory
+
+NOTE:
+Connect a PC to R2's LAN interface.
+
+
+========================================================
+STEP 3: CONFIGURE R4
+========================================================
+
+enable
+configure terminal
+
+interface Serial0/0
+ description TO-R3-INSIDE
+ ip address 192.168.34.4 255.255.255.0
+ ip nat inside
+ no shutdown
+exit
+
+interface FastEthernet2/0
+ description TO-R5-OUTSIDE
+ ip address 172.16.54.4 255.255.255.0
+ ip nat outside
+ no shutdown
+exit
+
+end
+write memory
+
+
+========================================================
+STEP 4: CONFIGURE R3
+========================================================
+
+enable
+configure terminal
+
+interface Serial0/0
+ description TO-R4
+ ip address 192.168.34.3 255.255.255.0
+ no shutdown
+exit
+
+interface GigabitEthernet0/0
+ description CUSTOMER-LAN-R3
+ ip address 192.168.3.1 255.255.255.0
+ no shutdown
+exit
+
+end
+write memory
+
+NOTE:
+Connect a PC to R3's LAN interface.
+
+
+========================================================
+STEP 5: CONFIGURE R5
+========================================================
+
+enable
+configure terminal
+
+interface FastEthernet0/1
+ description TO-R1
+ ip address 10.10.15.5 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet2/0
+ description TO-R4
+ ip address 172.16.54.5 255.255.255.0
+ no shutdown
+exit
+
+end
+write memory
+
+
+========================================================
+STEP 6: CONFIGURE PC-R2
+========================================================
+
+PC-R2-STATIC:
+ip 192.168.2.10/24 192.168.2.1
+
+PC-R2-DYNAMIC:
+ip 192.168.2.20/24 192.168.2.1
+
+Both PCs:
+Network: 192.168.2.0/24
+Gateway: 192.168.2.1
+
+
+========================================================
+STEP 7: CONFIGURE PC-R3
+========================================================
+
+PC-R3-STATIC:
+ip 192.168.3.10/24 192.168.3.1
+
+PC-R3-DYNAMIC:
+ip 192.168.3.20/24 192.168.3.1
+
+Both PCs:
+Network: 192.168.3.0/24
+Gateway: 192.168.3.1
+
+
+========================================================
+STEP 8: CONFIGURE STATIC NAT ON R1
+========================================================
+
+enable
+configure terminal
+
+ip nat inside source static 192.168.2.10 10.10.15.100
+
+end
+write memory
+
+Meaning:
+Inside local  = 192.168.2.10
+Inside global = 10.10.15.100
+
+
+========================================================
+STEP 9: CONFIGURE STATIC NAT ON R4
+========================================================
+
+enable
+configure terminal
+
+ip nat inside source static 192.168.3.10 172.16.54.100
+
+end
+write memory
+
+Meaning:
+Inside local  = 192.168.3.10
+Inside global = 172.16.54.100
+
+
+========================================================
+STEP 10: CONFIGURE DYNAMIC NAT ON R1
+========================================================
+
+enable
+configure terminal
+
+ip access-list standard R1-DYNAMIC-NAT
+ deny host 192.168.2.10
+ permit 192.168.2.0 0.0.0.255
+exit
+
+ip nat pool R1_POOL 10.10.15.101 10.10.15.110 netmask 255.255.255.0
+
+ip nat inside source list R1-DYNAMIC-NAT pool R1_POOL
+
+end
+write memory
+
+Meaning:
+Exclude static NAT host 192.168.2.10.
+Other eligible hosts in 192.168.2.0/24
+get an address from R1_POOL.
+
+
+========================================================
+STEP 11: CONFIGURE DYNAMIC NAT ON R4
+========================================================
+
+enable
+configure terminal
+
+ip access-list standard R4-DYNAMIC-NAT
+ deny host 192.168.3.10
+ permit 192.168.3.0 0.0.0.255
+exit
+
+ip nat pool R4_POOL 172.16.54.101 172.16.54.110 netmask 255.255.255.0
+
+ip nat inside source list R4-DYNAMIC-NAT pool R4_POOL
+
+end
+write memory
+
+Meaning:
+Exclude static NAT host 192.168.3.10.
+Other eligible hosts in 192.168.3.0/24
+get an address from R4_POOL.
+
+
+========================================================
+STEP 12: CONFIGURE ROUTING
+========================================================
+
+---------------- R2 ----------------
+
+enable
+configure terminal
+
+ip route 0.0.0.0 0.0.0.0 192.168.12.1
+
+end
+write memory
+
+
+---------------- R1 ----------------
+
+enable
+configure terminal
+
+ip route 172.16.54.0 255.255.255.0 10.10.15.5
+
+end
+write memory
+
+
+---------------- R4 ----------------
+
+enable
+configure terminal
+
+ip route 10.10.15.0 255.255.255.0 172.16.54.5
+
+end
+write memory
+
+
+---------------- R3 ----------------
+
+enable
+configure terminal
+
+ip route 0.0.0.0 0.0.0.0 192.168.34.4
+
+end
+write memory
+
+
+---------------- R5 ----------------
+
+R5 has both outside networks directly connected.
+No static route is required for these two networks.
+
+Check:
+show ip route
+
+
+========================================================
+STEP 13: VERIFY INTERFACES AND ROUTES
+========================================================
+
+On all routers:
+
+show ip interface brief
+show ip route
+
+Check:
+- Interfaces should be up/up.
+- R1 and R4 must have correct inside/outside interfaces.
+- R2 and R3 must have correct LAN gateways.
+- R5 must connect both outside networks.
+
+
+========================================================
+STEP 14: TEST STATIC NAT
+========================================================
+
+TEST R1 STATIC NAT:
+
+From PC-R3-DYNAMIC:
+ping 10.10.15.100
+
+Expected:
+R1 translates 192.168.2.10
+to 10.10.15.100.
+
+
+TEST R4 STATIC NAT:
+
+From PC-R2-DYNAMIC:
+ping 172.16.54.100
+
+Expected:
+R4 translates 192.168.3.10
+to 172.16.54.100.
+
+
+========================================================
+STEP 15: TEST DYNAMIC NAT
+========================================================
+
+TEST DYNAMIC NAT ON R1:
+
+From PC-R2-DYNAMIC:
+ping 172.16.54.100
+
+Check on R1:
+show ip nat translations
+
+Expected:
+192.168.2.20 should receive a dynamic
+global address from 10.10.15.101-110.
+
+
+TEST DYNAMIC NAT ON R4:
+
+From PC-R3-DYNAMIC:
+ping 10.10.15.100
+
+Check on R4:
+show ip nat translations
+
+Expected:
+192.168.3.20 should receive a dynamic
+global address from 172.16.54.101-110.
+
+
+========================================================
+STEP 16: VERIFICATION COMMANDS
+========================================================
+
+On R1 and R4:
+
+show ip nat translations
+show ip nat translations verbose
+show ip nat statistics
+show access-lists
+show running-config | include ip nat
+show ip arp
+show ip route
+
+To clear dynamic translations before testing again:
+
+clear ip nat translation *
+
+
+========================================================
+STEP 17: IMPORTANT NAT NOTES
+========================================================
+
+1. ip nat inside:
+   Marks the interface connected to the private LAN.
+
+2. ip nat outside:
+   Marks the interface connected to the outside network.
+
+3. Static NAT:
+   Permanent one-to-one mapping.
+
+4. Dynamic NAT:
+   Uses a pool of global addresses for eligible hosts.
+
+5. Dynamic NAT does not use overload here.
+   Do not add the overload keyword.
+
+6. Reserve all NAT pool addresses.
+   Do not assign them to PCs or router interfaces.
+
+7. If global addresses are in the same outside subnet,
+   Proxy ARP may be required.
+
+8. If ping fails:
+   Check routes, gateways, NAT inside/outside,
+   ACL matches, and the host's IP configuration.
+
+
+========================================================
+END OF PRACTICAL 10
+========================================================
