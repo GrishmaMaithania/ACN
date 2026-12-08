@@ -1,0 +1,81 @@
+PRACTICAL 5 - OSPF STUB AND TOTALLY STUBBY AREA
+
+CONTINUE WITH THE SAME TOPOLOGY AND IP CONFIGURATION
+FROM PRACTICAL 4.
+
+----------------------------------------
+STEP 1: CONFIGURE TOTALLY STUBBY AREA ON R1
+----------------------------------------
+
+enable
+configure terminal
+
+router ospf 100
+area 10 stub no-summary
+exit
+
+end
+write memory
+
+----------------------------------------
+STEP 2: CONFIGURE STUB AREA ON R3
+----------------------------------------
+
+enable
+configure terminal
+
+router ospf 100
+area 10 stub
+exit
+
+end
+write memory
+
+----------------------------------------
+STEP 3: CONFIGURE NSSA ON R2
+----------------------------------------
+
+enable
+configure terminal
+
+router ospf 100
+area 20 nssa
+exit
+
+end
+write memory
+
+----------------------------------------
+STEP 4: CONFIGURE NSSA ON R4
+----------------------------------------
+
+enable
+configure terminal
+
+router ospf 100
+area 20 nssa
+exit
+
+end
+write memory
+
+----------------------------------------
+STEP 5: VERIFY OSPF
+----------------------------------------
+
+show ip ospf neighbor
+show ip ospf interface
+show ip route ospf
+show ip route
+
+----------------------------------------
+STEP 6: TEST CONNECTIVITY
+----------------------------------------
+
+ping <destination-ip>
+
+----------------------------------------
+STEP 7: SAVE CONFIGURATION
+----------------------------------------
+
+write memory
