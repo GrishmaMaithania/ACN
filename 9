@@ -1,0 +1,434 @@
+==================================================
+PRACTICAL 9: SITE-TO-SITE IPsec VPN
+==================================================
+Topology: R1 - R5 - R4
+           R2       R3
+Two VPN tunnels:
+VPN-1: R1 <--> R4
+VPN-2: R5 <--> R4
+
+NOTE:
+Use your actual interface names if they differ.
+==================================================
+STEP 1: CONFIGURE INTERFACES
+==================================================
+
+---------------- R1 ----------------
+
+enable
+configure terminal
+
+interface Serial0/0
+ ip address 192.168.12.1 255.255.255.0
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 192.168.13.1 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet0/1
+ ip address 10.10.15.1 255.255.255.0
+ no shutdown
+exit
+
+interface Loopback10
+ ip address 192.168.1.1 255.255.255.0
+exit
+
+end
+write memory
+
+
+---------------- R2 ----------------
+
+enable
+configure terminal
+
+interface Serial0/0
+ ip address 192.168.12.2 255.255.255.0
+ no shutdown
+exit
+
+interface Serial0/1
+ ip address 192.168.24.2 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet0/0
+ ip address 172.16.25.2 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet0/1
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+exit
+
+end
+write memory
+
+
+---------------- R3 ----------------
+
+enable
+configure terminal
+
+interface Serial0/1
+ ip address 192.168.13.3 255.255.255.0
+ no shutdown
+exit
+
+interface Serial0/0
+ ip address 192.168.34.3 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet1/0
+ ip address 10.10.53.3 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet0/0
+ ip address 192.168.3.1 255.255.255.0
+ no shutdown
+exit
+
+end
+write memory
+
+
+---------------- R4 ----------------
+
+enable
+configure terminal
+
+interface Serial0/1
+ ip address 192.168.24.4 255.255.255.0
+ no shutdown
+exit
+
+interface Serial0/0
+ ip address 192.168.34.4 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet2/0
+ ip address 172.16.54.4 255.255.255.0
+ no shutdown
+exit
+
+end
+write memory
+
+
+---------------- R5 ----------------
+
+enable
+configure terminal
+
+interface FastEthernet0/1
+ ip address 10.10.15.5 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet0/0
+ ip address 172.16.25.5 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet1/0
+ ip address 10.10.53.5 255.255.255.0
+ no shutdown
+exit
+
+interface FastEthernet2/0
+ ip address 172.16.54.5 255.255.255.0
+ no shutdown
+exit
+
+interface Loopback10
+ ip address 192.168.5.1 255.255.255.0
+exit
+
+end
+write memory
+
+
+==================================================
+STEP 2: CONFIGURE IKE AND IPsec POLICY
+Do this on R1, R4 and R5
+==================================================
+
+enable
+configure terminal
+
+crypto isakmp policy 10
+ encr 3des
+ hash sha
+ authentication pre-share
+ group 2
+ lifetime 86400
+exit
+
+crypto ipsec transform-set TS-3DES-SHA esp-3des esp-sha-hmac
+ mode tunnel
+
+end
+write memory
+
+
+==================================================
+STEP 3: CONFIGURE VPN-1 ON R1
+R1 <--> R4
+==================================================
+
+enable
+configure terminal
+
+crypto isakmp key LAB-VPN-KEY address 172.16.54.4
+
+access-list 110 permit ip 192.168.2.0 0.0.0.255 192.168.5.0 0.0.0.255
+
+crypto map VPN-MAP 10 ipsec-isakmp
+ set peer 172.16.54.4
+ set transform-set TS-3DES-SHA
+ match address 110
+exit
+
+interface FastEthernet0/1
+ crypto map VPN-MAP
+exit
+
+end
+write memory
+
+
+==================================================
+STEP 4: CONFIGURE VPN-1 ON R4
+R4 <--> R1
+==================================================
+
+enable
+configure terminal
+
+crypto isakmp key LAB-VPN-KEY address 10.10.15.1
+
+access-list 110 permit ip 192.168.5.0 0.0.0.255 192.168.2.0 0.0.0.255
+
+crypto map VPN-MAP 10 ipsec-isakmp
+ set peer 10.10.15.1
+ set transform-set TS-3DES-SHA
+ match address 110
+exit
+
+end
+write memory
+
+
+==================================================
+STEP 5: CONFIGURE VPN-2 ON R5
+R5 <--> R4
+==================================================
+
+enable
+configure terminal
+
+crypto isakmp key LAB-VPN-KEY address 172.16.54.4
+
+access-list 120 permit ip 192.168.3.0 0.0.0.255 192.168.1.0 0.0.0.255
+
+crypto map VPN-MAP 10 ipsec-isakmp
+ set peer 172.16.54.4
+ set transform-set TS-3DES-SHA
+ match address 120
+exit
+
+interface FastEthernet2/0
+ crypto map VPN-MAP
+exit
+
+end
+write memory
+
+
+==================================================
+STEP 6: CONFIGURE VPN-2 ON R4
+R4 <--> R5
+==================================================
+
+enable
+configure terminal
+
+crypto isakmp key LAB-VPN-KEY address 172.16.54.5
+
+access-list 120 permit ip 192.168.1.0 0.0.0.255 192.168.3.0 0.0.0.255
+
+crypto map VPN-MAP 20 ipsec-isakmp
+ set peer 172.16.54.5
+ set transform-set TS-3DES-SHA
+ match address 120
+exit
+
+interface FastEthernet2/0
+ crypto map VPN-MAP
+exit
+
+end
+write memory
+
+NOTE:
+R4 has two crypto map entries:
+sequence 10 for R1
+sequence 20 for R5
+
+Apply crypto map VPN-MAP to R4 FastEthernet2/0 only once.
+
+
+==================================================
+STEP 7: CONFIGURE ROUTING
+==================================================
+
+---------------- R2 ----------------
+
+enable
+configure terminal
+
+ip route 192.168.5.0 255.255.255.0 192.168.12.1
+
+end
+write memory
+
+
+---------------- R1 ----------------
+
+enable
+configure terminal
+
+ip route 172.16.54.0 255.255.255.0 10.10.15.5
+ip route 192.168.5.0 255.255.255.0 10.10.15.5
+ip route 192.168.3.0 255.255.255.0 10.10.15.5
+
+end
+write memory
+
+
+---------------- R5 ----------------
+
+enable
+configure terminal
+
+ip route 192.168.2.0 255.255.255.0 172.16.54.4
+ip route 192.168.1.0 255.255.255.0 172.16.54.4
+ip route 192.168.3.0 255.255.255.0 10.10.53.3
+
+end
+write memory
+
+
+---------------- R4 ----------------
+
+enable
+configure terminal
+
+ip route 10.10.15.0 255.255.255.0 172.16.54.5
+ip route 192.168.2.0 255.255.255.0 172.16.54.5
+ip route 192.168.5.0 255.255.255.0 172.16.54.5
+ip route 192.168.1.0 255.255.255.0 192.168.34.3
+ip route 192.168.3.0 255.255.255.0 192.168.34.3
+
+end
+write memory
+
+
+---------------- R3 ----------------
+
+enable
+configure terminal
+
+ip route 192.168.1.0 255.255.255.0 192.168.13.1
+
+end
+write memory
+
+
+==================================================
+STEP 8: POLICY-BASED ROUTING ON R3
+Send R3 LAN traffic for R1 LAN through R5
+==================================================
+
+enable
+configure terminal
+
+access-list 130 permit ip 192.168.3.0 0.0.0.255 192.168.1.0 0.0.0.255
+
+route-map R3-TO-R5 permit 10
+ match ip address 130
+ set ip next-hop 10.10.53.5
+exit
+
+interface FastEthernet0/0
+ ip policy route-map R3-TO-R5
+exit
+
+end
+write memory
+
+NOTE:
+FastEthernet0/0 is the example R3 LAN interface.
+Use the interface connected to the 192.168.3.0 LAN.
+
+
+==================================================
+STEP 9: CHECK PEER REACHABILITY
+==================================================
+
+On R1:
+ping 172.16.54.4 source 10.10.15.1
+
+On R4:
+ping 10.10.15.1 source 172.16.54.4
+
+On R5:
+ping 172.16.54.4 source 172.16.54.5
+
+
+==================================================
+STEP 10: TEST VPN TRAFFIC
+==================================================
+
+VPN-1:
+From a PC in 192.168.2.0/24
+Ping a host in 192.168.5.0/24
+
+VPN-2:
+From a PC in 192.168.3.0/24
+Ping a host in 192.168.1.0/24
+
+If using loopback test networks:
+R2-side test PC: 192.168.2.x
+R3-side test PC: 192.168.3.x
+R1 test loopback: 192.168.1.1
+R5 test loopback: 192.168.5.1
+
+
+==================================================
+STEP 11: VERIFICATION COMMANDS
+Run on R1, R4 and R5
+==================================================
+
+show crypto isakmp policy
+show crypto isakmp sa
+show crypto ipsec transform-set
+show crypto map
+show crypto ipsec sa
+show access-lists 110
+show access-lists 120
+show ip route
+show ip interface brief
+show route-map
+
+==================================================
+END OF PRACTICAL 9
+==================================================
