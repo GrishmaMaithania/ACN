@@ -1,0 +1,570 @@
+
+============================================================
+PRACTICAL 8: IMPLEMENTING MPLS VPNs
+============================================================
+
+TOPOLOGY:
+R1 = PE1
+R4 = PE2
+R2, R3, R5 = P Routers
+
+LOOPBACK ADDRESSES:
+R1 = 1.1.1.1/32
+R2 = 2.2.2.2/32
+R3 = 3.3.3.3/32
+R4 = 4.4.4.4/32
+R5 = 5.5.5.5/32
+
+============================================================
+STEP 1: CONFIGURE IP ADDRESSES
+============================================================
+
+R1:
+enable
+configure terminal
+
+interface serial 0/0
+ip address 192.168.12.1 255.255.255.0
+no shutdown
+exit
+
+interface serial 0/1
+ip address 192.168.13.1 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 0/1
+ip address 10.10.15.1 255.255.255.0
+no shutdown
+exit
+
+interface loopback 0
+ip address 1.1.1.1 255.255.255.255
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+
+R2:
+enable
+configure terminal
+
+interface serial 0/0
+ip address 192.168.12.2 255.255.255.0
+no shutdown
+exit
+
+interface serial 0/1
+ip address 192.168.24.2 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 0/0
+ip address 172.16.25.2 255.255.255.0
+no shutdown
+exit
+
+interface loopback 0
+ip address 2.2.2.2 255.255.255.255
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+
+R3:
+enable
+configure terminal
+
+interface serial 0/1
+ip address 192.168.13.3 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 1/0
+ip address 10.10.53.3 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 0/0
+ip address 192.168.34.3 255.255.255.0
+no shutdown
+exit
+
+interface loopback 0
+ip address 3.3.3.3 255.255.255.255
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+
+R4:
+enable
+configure terminal
+
+interface serial 0/1
+ip address 192.168.24.4 255.255.255.0
+no shutdown
+exit
+
+interface serial 0/0
+ip address 192.168.34.4 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 2/0
+ip address 172.16.54.4 255.255.255.0
+no shutdown
+exit
+
+interface loopback 0
+ip address 4.4.4.4 255.255.255.255
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+
+R5:
+enable
+configure terminal
+
+interface fastethernet 0/1
+ip address 10.10.15.5 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 0/0
+ip address 172.16.25.5 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 1/0
+ip address 10.10.53.5 255.255.255.0
+no shutdown
+exit
+
+interface fastethernet 2/0
+ip address 172.16.54.5 255.255.255.0
+no shutdown
+exit
+
+interface loopback 0
+ip address 5.5.5.5 255.255.255.255
+exit
+
+end
+write memory
+
+============================================================
+STEP 2: CONFIGURE OSPF
+============================================================
+
+R1:
+configure terminal
+router ospf 100
+router-id 1.1.1.1
+network 1.1.1.1 0.0.0.0 area 0
+network 192.168.12.0 0.0.0.255 area 0
+network 192.168.13.0 0.0.0.255 area 0
+network 10.10.15.0 0.0.0.255 area 0
+end
+write memory
+
+------------------------------------------------------------
+
+R2:
+configure terminal
+router ospf 100
+router-id 2.2.2.2
+network 2.2.2.2 0.0.0.0 area 0
+network 192.168.12.0 0.0.0.255 area 0
+network 192.168.24.0 0.0.0.255 area 0
+network 172.16.25.0 0.0.0.255 area 0
+end
+write memory
+
+------------------------------------------------------------
+
+R3:
+configure terminal
+router ospf 100
+router-id 3.3.3.3
+network 3.3.3.3 0.0.0.0 area 0
+network 192.168.13.0 0.0.0.255 area 0
+network 192.168.34.0 0.0.0.255 area 0
+network 10.10.53.0 0.0.0.255 area 0
+end
+write memory
+
+------------------------------------------------------------
+
+R4:
+configure terminal
+router ospf 100
+router-id 4.4.4.4
+network 4.4.4.4 0.0.0.0 area 0
+network 192.168.24.0 0.0.0.255 area 0
+network 192.168.34.0 0.0.0.255 area 0
+network 172.16.54.0 0.0.0.255 area 0
+end
+write memory
+
+------------------------------------------------------------
+
+R5:
+configure terminal
+router ospf 100
+router-id 5.5.5.5
+network 5.5.5.5 0.0.0.0 area 0
+network 10.10.15.0 0.0.0.255 area 0
+network 172.16.25.0 0.0.0.255 area 0
+network 10.10.53.0 0.0.0.255 area 0
+network 172.16.54.0 0.0.0.255 area 0
+end
+write memory
+
+VERIFY:
+show ip ospf neighbor
+show ip route ospf
+ping 4.4.4.4
+ping 1.1.1.1
+
+============================================================
+STEP 3: ENABLE MPLS AND LDP
+============================================================
+
+ON ALL ROUTERS R1, R2, R3, R4, R5:
+
+configure terminal
+mpls label protocol ldp
+mpls ldp router-id loopback 0 force
+end
+write memory
+
+------------------------------------------------------------
+ENABLE MPLS ON ALL PROVIDER INTERFACES
+------------------------------------------------------------
+
+R1:
+configure terminal
+interface serial 0/0
+mpls ip
+exit
+interface serial 0/1
+mpls ip
+exit
+interface fastethernet 0/1
+mpls ip
+exit
+end
+
+R2:
+configure terminal
+interface serial 0/0
+mpls ip
+exit
+interface serial 0/1
+mpls ip
+exit
+interface fastethernet 0/0
+mpls ip
+exit
+end
+
+R3:
+configure terminal
+interface serial 0/1
+mpls ip
+exit
+interface fastethernet 1/0
+mpls ip
+exit
+interface fastethernet 0/0
+mpls ip
+exit
+end
+
+R4:
+configure terminal
+interface serial 0/1
+mpls ip
+exit
+interface serial 0/0
+mpls ip
+exit
+interface fastethernet 2/0
+mpls ip
+exit
+end
+
+R5:
+configure terminal
+interface fastethernet 0/1
+mpls ip
+exit
+interface fastethernet 0/0
+mpls ip
+exit
+interface fastethernet 1/0
+mpls ip
+exit
+interface fastethernet 2/0
+mpls ip
+exit
+end
+
+VERIFY:
+show mpls ldp neighbor
+show mpls ldp discovery
+show mpls forwarding-table
+
+============================================================
+STEP 4: CREATE VRF CUST-A ON R1 AND R4
+============================================================
+
+R1:
+configure terminal
+
+ip vrf CUST-A
+rd 65000:10
+route-target export 65000:10
+route-target import 65000:10
+exit
+
+interface fastethernet 0/0
+description CUSTOMER-A-SITE1
+ip vrf forwarding CUST-A
+ip address 192.168.101.1 255.255.255.0
+no shutdown
+exit
+
+end
+write memory
+
+------------------------------------------------------------
+
+R4:
+configure terminal
+
+ip vrf CUST-A
+rd 65000:10
+route-target export 65000:10
+route-target import 65000:10
+exit
+
+interface fastethernet 0/0
+description CUSTOMER-A-SITE2
+ip vrf forwarding CUST-A
+ip address 192.168.202.1 255.255.255.0
+no shutdown
+exit
+
+end
+write memory
+
+============================================================
+STEP 5: CONFIGURE MP-BGP VPNv4
+============================================================
+
+R1:
+configure terminal
+
+router bgp 65000
+bgp log-neighbor-changes
+neighbor 4.4.4.4 remote-as 65000
+neighbor 4.4.4.4 update-source loopback 0
+
+address-family vpnv4
+neighbor 4.4.4.4 activate
+neighbor 4.4.4.4 send-community extended
+exit-address-family
+
+address-family ipv4 vrf CUST-A
+redistribute connected
+exit-address-family
+
+end
+write memory
+
+------------------------------------------------------------
+
+R4:
+configure terminal
+
+router bgp 65000
+bgp log-neighbor-changes
+neighbor 1.1.1.1 remote-as 65000
+neighbor 1.1.1.1 update-source loopback 0
+
+address-family vpnv4
+neighbor 1.1.1.1 activate
+neighbor 1.1.1.1 send-community extended
+exit-address-family
+
+address-family ipv4 vrf CUST-A
+redistribute connected
+exit-address-family
+
+end
+write memory
+
+VERIFY:
+show ip bgp vpnv4 all summary
+show ip bgp vpnv4 all
+show ip route vrf CUST-A
+show ip cef vrf CUST-A
+show ip vrf
+
+============================================================
+STEP 6: ENABLE MPLS TRAFFIC ENGINEERING
+============================================================
+
+ON ALL TE ROUTERS:
+
+configure terminal
+mpls traffic-eng tunnels
+mpls traffic-eng router-id loopback 0
+
+router ospf 100
+mpls traffic-eng area 0
+end
+write memory
+
+------------------------------------------------------------
+RSVP BANDWIDTH ON PROVIDER INTERFACES
+------------------------------------------------------------
+
+configure terminal
+
+interface <provider-interface>
+ip rsvp bandwidth 5000 1000
+exit
+
+end
+
+Repeat on every provider link that may be used by the TE path.
+
+============================================================
+STEP 7: CONFIGURE TE TUNNEL ON R1
+============================================================
+
+R1:
+configure terminal
+
+interface tunnel 100
+ip unnumbered loopback 0
+tunnel mode mpls traffic-eng
+tunnel destination 4.4.4.4
+tunnel mpls traffic-eng priority 7 7
+tunnel mpls traffic-eng bandwidth 1000
+tunnel mpls traffic-eng path-option 10 explicit name R1-R5-R4-PATH
+no shutdown
+exit
+
+ip explicit-path name R1-R5-R4-PATH enable
+next-address 10.10.15.5
+next-address 172.16.54.4
+
+end
+write memory
+
+VERIFY:
+show mpls traffic-eng tunnels
+show ip ospf mpls traffic-eng
+show ip rsvp reservation
+
+============================================================
+STEP 8: VRF TRAFFIC STEERING THROUGH TE TUNNEL
+============================================================
+
+R1:
+configure terminal
+
+ip route vrf CUST-A 192.168.202.0 255.255.255.0 Tunnel100
+
+end
+write memory
+
+VERIFY:
+show ip route vrf CUST-A
+show ip cef vrf CUST-A detail
+traceroute vrf CUST-A <remote-customer-host>
+
+============================================================
+STEP 9: CONFIGURE L2TPv3 PSEUDOWIRE
+============================================================
+
+R1 AND R4:
+configure terminal
+
+pseudowire-class L2TPV3-PW
+encapsulation l2tpv3
+ip local interface loopback 0
+
+------------------------------------------------------------
+R1 CUSTOMER LAYER 2 INTERFACE:
+------------------------------------------------------------
+
+interface <customer-L2-interface>
+no ip address
+xconnect 4.4.4.4 100 encapsulation l2tpv3
+no shutdown
+exit
+
+------------------------------------------------------------
+R4 CUSTOMER LAYER 2 INTERFACE:
+------------------------------------------------------------
+
+interface <customer-L2-interface>
+no ip address
+xconnect 1.1.1.1 100 encapsulation l2tpv3
+no shutdown
+exit
+
+end
+write memory
+
+============================================================
+STEP 10: DIRECT L2TPv3 OUTER TRAFFIC THROUGH TE
+============================================================
+
+R1:
+configure terminal
+ip route 4.4.4.4 255.255.255.255 Tunnel100
+end
+write memory
+
+VERIFY:
+show xconnect all
+show l2tp tunnel
+show l2tp session
+show mpls traffic-eng tunnels
+show ip route 4.4.4.4
+show ip cef 4.4.4.4 detail
+
+============================================================
+FINAL VERIFICATION
+============================================================
+
+show ip ospf neighbor
+show ip route ospf
+show mpls ldp neighbor
+show mpls forwarding-table
+show ip bgp vpnv4 all summary
+show ip route vrf CUST-A
+show mpls traffic-eng tunnels
+show ip rsvp reservation
+show xconnect all
+show l2tp tunnel
+show l2tp session
+
+============================================================
+END OF PRACTICAL 8
+============================================================
