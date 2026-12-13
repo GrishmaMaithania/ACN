@@ -1,334 +1,146 @@
+# PRACTICAL 3 - DATA WRANGLING USING PANDAS
 
-========================================
-PRACTICAL 3: RIPng
-========================================
+# 1. Import Libraries
+import pandas as pd
+import numpy as np
 
-AIM:
-Implement RIPng (RIP Next Generation)
-routing protocol using IPv6.
+# 2. Read CSV File
+dataset = pd.read_csv("melb_data.csv")
+df = pd.DataFrame(dataset)
 
+# 3. Check DataFrame Type
+type(df)
 
-========================================
-STEP 1: CONFIGURE IPv6 ADDRESSES
-========================================
+# 4. Check Shape
+df.shape
 
+# 5. Drop a Column
+dataset_2 = df.drop(['Rooms'], axis=1)
+dataset_2.shape
 
-----------------------------------------
-R1 CONFIGURATION
-----------------------------------------
+# 6. Install Openpyxl
+%pip install openpyxl
 
-enable
-configure terminal
+# 7. Read Excel File
+dataset_2 = pd.read_excel("melb_data1.xlsx")
 
-ipv6 unicast-routing
+# 8. Merge Two DataFrames
+combined_data = pd.merge(df, dataset_2, on='Address')
 
-interface serial 0/0
-ipv6 address 2001:DB8:12::1/64
-no shutdown
-exit
+# 9. Check Shape
+combined_data.shape
 
-interface serial 0/1
-ipv6 address 2001:DB8:13::1/64
-no shutdown
-exit
+# 10. Sort DataFrame
+dataset_3 = combined_data.sort_values(by=['Address'])
+dataset_3.head()
 
-interface fastethernet 0/1
-ipv6 address 2001:DB8:15::1/64
-no shutdown
-exit
+# 11. Concatenate DataFrames
+final_data = pd.concat([combined_data, dataset_3])
+final_data.shape
 
-end
-write memory
+# 12. Descriptive Statistics
+summary = final_data.describe()
+print(summary)
 
+# 13. Skewness
+skewness = final_data.skew(numeric_only=True)
 
-----------------------------------------
-R2 CONFIGURATION
-----------------------------------------
+print("Skewness:")
+print(skewness)
 
-enable
-configure terminal
+# 14. Correlation Matrix
+correlation_matrix = final_data.corr(numeric_only=True)
 
-ipv6 unicast-routing
+print("Correlation Matrix:")
+print(correlation_matrix)
 
-interface serial 0/0
-ipv6 address 2001:DB8:12::2/64
-no shutdown
-exit
+# 15. Import Visualization Libraries
+import matplotlib.pyplot as plt
+import seaborn as sns
 
-interface serial 0/1
-ipv6 address 2001:DB8:24::2/64
-no shutdown
-exit
+# 16. Install Seaborn
+%pip install seaborn
 
-interface fastethernet 0/0
-ipv6 address 2001:DB8:25::2/64
-no shutdown
-exit
+# 17. Import Libraries
+import matplotlib.pyplot as plt
+import seaborn as sns
 
-end
-write memory
+# 18. Heatmap
+plt.figure(figsize=(12, 8))
 
+sns.heatmap(
+    correlation_matrix,
+    annot=True,
+    cmap='coolwarm'
+)
 
-----------------------------------------
-R3 CONFIGURATION
-----------------------------------------
+plt.show()
 
-enable
-configure terminal
+# 19. Remove Missing Rows
+data_without_missing_rows = df.dropna()
+data_without_missing_rows.shape
 
-ipv6 unicast-routing
+# 20. Remove Missing Columns
+data_without_missing_columns = df.dropna(axis=1)
+data_without_missing_columns.shape
 
-interface serial 0/1
-ipv6 address 2001:DB8:13::3/64
-no shutdown
-exit
+# 21. Replace Values
+df.replace(999, 0, inplace=True)
 
-interface serial 0/0
-ipv6 address 2001:DB8:34::3/64
-no shutdown
-exit
+# 22. Convert Data Type
+df['Rooms'] = pd.to_numeric(df['Rooms'])
+df.describe()
 
-interface fastethernet 1/0
-ipv6 address 2001:DB8:35::3/64
-no shutdown
-exit
+# 23. Convert Data Type (Repeated in Original Notebook)
+df['Rooms'] = pd.to_numeric(df['Rooms'])
+df.describe()
 
-end
-write memory
+# 24. Simple Feature Scaling
+df['Price_scaled'] = df['Price'] / df['Price'].max()
+print(df['Price_scaled'])
 
-
-----------------------------------------
-R4 CONFIGURATION
-----------------------------------------
-
-enable
-configure terminal
-
-ipv6 unicast-routing
-
-interface serial 0/1
-ipv6 address 2001:DB8:24::4/64
-no shutdown
-exit
-
-interface serial 0/0
-ipv6 address 2001:DB8:34::4/64
-no shutdown
-exit
-
-interface fastethernet 2/0
-ipv6 address 2001:DB8:45::4/64
-no shutdown
-exit
-
-end
-write memory
-
-
-----------------------------------------
-R5 CONFIGURATION
-----------------------------------------
-
-enable
-configure terminal
-
-ipv6 unicast-routing
-
-interface fastethernet 0/0
-ipv6 address 2001:DB8:25::5/64
-no shutdown
-exit
-
-interface fastethernet 0/1
-ipv6 address 2001:DB8:15::5/64
-no shutdown
-exit
-
-interface fastethernet 1/0
-ipv6 address 2001:DB8:35::5/64
-no shutdown
-exit
-
-interface fastethernet 2/0
-ipv6 address 2001:DB8:45::5/64
-no shutdown
-exit
-
-end
-write memory
-
-
-========================================
-STEP 2: VERIFY IPv6 INTERFACES
-========================================
-
-On ALL routers:
-
-show ipv6 interface brief
-
-Check that all connected interfaces
-are up/up.
-
-
-========================================
-STEP 3: CONFIGURE RIPng
-========================================
-
-RIPng PROCESS NAME:
-RIPNG-PROCESS
-
-
-----------------------------------------
-R1 RIPng CONFIGURATION
-----------------------------------------
-
-enable
-configure terminal
-
-ipv6 router rip RIPNG-PROCESS
-exit
-
-interface serial 0/0
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-interface serial 0/1
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-interface fastethernet 0/1
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-end
-write memory
-
-
-----------------------------------------
-R2 RIPng CONFIGURATION
-----------------------------------------
-
-enable
-configure terminal
-
-ipv6 router rip RIPNG-PROCESS
-exit
-
-interface serial 0/0
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-interface serial 0/1
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-interface fastethernet 0/0
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-end
-write memory
-
-
-----------------------------------------
-R3 RIPng CONFIGURATION
-----------------------------------------
-
-enable
-configure terminal
-
-ipv6 router rip RIPNG-PROCESS
-exit
-
-interface serial 0/1
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-interface serial 0/0
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-interface fastethernet 1/0
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-end
-write memory
-
-
-----------------------------------------
-R4 RIPng CONFIGURATION
-----------------------------------------
-
-enable
-configure terminal
-
-ipv6 router rip RIPNG-PROCESS
-exit
-
-interface serial 0/1
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-interface serial 0/0
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-interface fastethernet 2/0
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-end
-write memory
-
-
-----------------------------------------
-R5 RIPng CONFIGURATION
-----------------------------------------
-
-enable
-configure terminal
-
-ipv6 router rip RIPNG-PROCESS
-exit
-
-interface fastethernet 0/0
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-interface fastethernet 0/1
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-interface fastethernet 1/0
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-interface fastethernet 2/0
-ipv6 rip RIPNG-PROCESS enable
-exit
-
-end
-write memory
-
-
-========================================
-STEP 4: FINAL VERIFICATION
-========================================
-
-On ALL routers:
-
-show ipv6 interface brief
-show ipv6 route
-show ipv6 protocols
-
-To test connectivity:
-
-ping ipv6 2001:DB8:45::5
-
-Expected:
-IPv6 routes should appear in the
-routing table with the letter R.
-
-Ping should succeed between routers.
-========================================
+# 25. Min-Max Normalization
+df['Price_scaled'] = (
+    df['Price'] - df['Price'].min()
+) / (
+    df['Price'].max() - df['Price'].min()
+)
+
+print(df['Price_scaled'])
+
+# 26. Z-Score Standardization
+df['Price_scaled'] = (
+    df['Price'] - df['Price'].mean()
+) / df['Price'].std()
+
+print(df['Price_scaled'])
+
+# 27. Binning and Histogram
+bins = np.linspace(
+    min(df['Price']),
+    max(df['Price']),
+    num=4
+)
+
+group_names = ['Low', 'Medium', 'High']
+
+df['price_binned'] = pd.cut(
+    df['Price'],
+    bins,
+    labels=group_names,
+    include_lowest=True
+)
+
+import matplotlib.pyplot as plt
+
+df['Price'].hist(
+    bins=3,
+    color='blue',
+    alpha=0.7
+)
+
+plt.grid(True)
+plt.show()
+
+# 28. One-Hot Encoding
+pd.get_dummies(df["Rooms"])
