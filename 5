@@ -1,81 +1,125 @@
-PRACTICAL 5 - OSPF STUB AND TOTALLY STUBBY AREA
+# PRACTICAL 5 - LINEAR REGRESSION
 
-CONTINUE WITH THE SAME TOPOLOGY AND IP CONFIGURATION
-FROM PRACTICAL 4.
+# Step 1: Import Libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
 
-----------------------------------------
-STEP 1: CONFIGURE TOTALLY STUBBY AREA ON R1
-----------------------------------------
+from sklearn.linear_model import LinearRegression
 
-enable
-configure terminal
+# Step 2: Upload Dataset (Google Colab)
+from google.colab import files
+uploaded = files.upload()
 
-router ospf 100
-area 10 stub no-summary
-exit
+# Step 3: Read Automobile Dataset
+df = pd.read_csv('/content/automobile.csv')
 
-end
-write memory
+df.head()
 
-----------------------------------------
-STEP 2: CONFIGURE STUB AREA ON R3
-----------------------------------------
+# Step 4: Simple Linear Regression
+lm_for_copy = LinearRegression()
 
-enable
-configure terminal
+df_copy = df.copy()
 
-router ospf 100
-area 10 stub
-exit
+x1 = df_copy[['highway-mpg']]
+y1 = df_copy['price']
 
-end
-write memory
+lm_for_copy.fit(x1, y1)
 
-----------------------------------------
-STEP 3: CONFIGURE NSSA ON R2
-----------------------------------------
+# Step 5: Find Intercept and Slope
+intercept = lm_for_copy.intercept_
+slope = lm_for_copy.coef_
 
-enable
-configure terminal
+print(intercept)
+print(slope)
 
-router ospf 100
-area 20 nssa
-exit
+# Step 6: Predict Price Using User Input
+desired_mpg = int(input('Enter a highway_mpg for predicting price: '))
 
-end
-write memory
+predicted_price = slope * desired_mpg + intercept
 
-----------------------------------------
-STEP 4: CONFIGURE NSSA ON R4
-----------------------------------------
+print(
+    f'Predicted price for highway-mpg {desired_mpg} is {predicted_price[0]}'
+)
 
-enable
-configure terminal
+# Step 7: Compare Actual and Predicted Prices
+predicted_prices = lm_for_copy.predict(x1)
 
-router ospf 100
-area 20 nssa
-exit
+comparison_df = df_copy[['highway-mpg', 'price']].copy()
 
-end
-write memory
+comparison_df['Predicted Price'] = predicted_prices
 
-----------------------------------------
-STEP 5: VERIFY OSPF
-----------------------------------------
+print(comparison_df.head())
 
-show ip ospf neighbor
-show ip ospf interface
-show ip route ospf
-show ip route
+# Step 8: Multiple Linear Regression
+multi_reg_model = LinearRegression()
 
-----------------------------------------
-STEP 6: TEST CONNECTIVITY
-----------------------------------------
+X = df[['highway-mpg', 'horsepower']]
+Y = df['price']
 
-ping <destination-ip>
+multi_reg_model.fit(X, Y)
 
-----------------------------------------
-STEP 7: SAVE CONFIGURATION
-----------------------------------------
+multi_reg_model.predict(X)
 
-write memory
+# Step 9: Find Intercept and Coefficients
+intercept = multi_reg_model.intercept_
+slope = multi_reg_model.coef_
+
+print(intercept)
+print(slope)
+
+# Step 10: Predict Using Multiple Linear Regression
+desired_mpg = int(input('Enter a highway_mpg for predicting price: '))
+
+horsepower = int(input('Enter a horsepower for predicting price: '))
+
+predicted_price_y = (
+    slope[0] * desired_mpg +
+    slope[1] * horsepower +
+    intercept
+)
+
+print(
+    f'Predicted price for highway-mpg {desired_mpg} '
+    f'and horsepower {horsepower} is {predicted_price_y}'
+)
+
+# Step 11: Regression Plot - Horsepower vs Price
+sns.regplot(x='horsepower', y='price', data=df)
+
+plt.show()
+
+# Step 12: Multiple Regression Plots
+fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+
+sns.regplot(
+    x='highway-mpg',
+    y='price',
+    data=df,
+    ax=axes[0]
+)
+
+axes[0].set_title('Highway-MPG vs Price')
+
+sns.regplot(
+    x='horsepower',
+    y='price',
+    data=df,
+    ax=axes[1]
+)
+
+axes[1].set_title('Horsepower vs Price')
+
+plt.tight_layout()
+plt.show()
+
+# Step 13: Melbourne Dataset
+df1 = pd.read_csv('/content/melb_data.csv')
+
+df1.head()
+
+# Step 14: Regression Plot - Price vs Rooms
+sns.regplot(x='Price', y='Rooms', data=df1)
+
+plt.show()
