@@ -1,0 +1,67 @@
+import pandas as pd
+import numpy as np
+
+# 1. Read CSV File
+data = pd.read_csv('titanic.csv')
+print(data)
+
+# 2. Display First 7 Rows
+data.head(7)
+
+# 3. Display Last 5 Rows
+data.tail()
+
+# 4. Shape of DataFrame
+data.shape
+
+# 5. Number of Dimensions
+data.ndim
+
+# 6. Data Types
+data.dtypes
+
+# 7. DataFrame Information
+data.info()
+
+# 8. DataFrame Creation and Manipulation
+data = {
+    'Name': pd.Series(['Giyu', 'Tanjiro', 'Zenitsu', 'Inosuke']),
+    'Language': pd.Series(['English', 'Japanese', 'German', 'Chinese']),
+    'Marks': pd.Series([94, 89, 72, 77])
+}
+
+df = pd.DataFrame(data)
+
+# Display DataFrame and Transpose
+print(df)
+print(df.T)
+
+# 9. Select Single Column
+Marks_ = df["Marks"]
+print(Marks_)
+
+# 10. Select Multiple Columns
+ss = df[["Name", "Language"]]
+print(ss)
+
+# 11. Filtering Data
+more_than_80 = df[df["Marks"] > 80]
+print(more_than_80)
+
+# 12. DateTime Operations
+dates = pd.to_datetime([
+    '2023-10-04 15:30:00',
+    '2024-03-15 09:00:00'
+])
+
+df = pd.DataFrame({'timestamp': dates})
+
+df['year'] = df['timestamp'].dt.year
+df['month'] = df['timestamp'].dt.month
+df['day'] = df['timestamp'].dt.day
+df['hour'] = df['timestamp'].dt.hour
+df['minute'] = df['timestamp'].dt.minute
+df['day_of_week'] = df['timestamp'].dt.dayofweek
+df['day_name'] = df['timestamp'].dt.day_name()
+
+print(f"DataFrame with extracted components: \n{df}")
