@@ -1,0 +1,113 @@
+import numpy as np
+
+# 1. Array Shape
+a = np.array([[9, 8, 7],
+              [6, 5, 4]])
+a.shape
+
+# 2. ndim and size
+arr = np.array([[[1, 2, 3], [4, 5, 6]],
+                [[1, 2, 3], [4, 5, 6]]])
+
+print(arr)
+arr.ndim
+arr.size
+
+# 3. Broadcasting, max(), min(), sum()
+data = np.array([2.0, 4.0])
+data = data * 1.6
+data
+
+data.max()
+data.min()
+data.sum()
+
+# 4. Indexing and slicing
+data = np.array([7, 8, 9])
+print("Index 1:", data[1])
+print("Slice [0:2]:", data[0:2])
+print("Slice [1:]:", data[1:])
+print("Slice [-2:]:", data[-2:])
+
+# 5. Array Manipulation
+# Concatenation, Stacking, Splitting
+
+a1 = np.array([[1, 2], [3, 4]])
+a2 = np.array([[5, 6], [7, 8]])
+
+print("Concatenate:\n", np.concatenate((a1, a2)))
+print("Vstack:\n", np.vstack((a1, a2)))
+print("Hstack:\n", np.hstack((a1, a2)))
+print("Split a1:", np.split(a1, 2))
+print("Split a2:", np.split(a2, 1))
+
+# 6. Append, Insert, Delete
+a = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+
+np.append(a, 11)
+np.insert(a, 2, 77)
+np.delete(a, 2)
+
+# 7. String Operations
+arr = np.array(['Hayato Suo', 'Haruka Sakura',
+                'Akihiko Nirei', 'Ren Kaji'])
+
+np.char.capitalize(arr)
+np.char.upper(arr)
+np.char.lower(arr)
+np.char.split(arr[0], sep=' ')
+np.char.strip(arr[2])
+np.char.title(arr)
+np.char.swapcase(arr)
+
+# 8. Mathematical Functions
+a1 = np.array([1, 2, 3, 4])
+a2 = np.array([5, 6, 7, 8])
+
+np.add(a1, a2)
+np.power(a1, 2)
+np.sqrt(a1)
+np.absolute(a1)
+
+# 9. Statistical Functions
+a1 = np.array([1, 2, 3, 4, 5])
+
+np.mean(a1)
+np.median(a1)
+np.max(a1)
+np.min(a1)
+np.std(a1)
+np.var(a1)
+
+# 10. Range, Linspace and Random
+np.arange(3, 13, 3)
+np.linspace(0, 10, num=7)
+
+rng = np.random.default_rng()
+rng.random(3)
+rng.integers(5, size=(2, 4))
+
+# 11. Random Seed
+import random
+
+random.seed(10)
+print(random.random())
+
+# 12. Flatten, Ravel and Reshape
+x = np.array([[1, 2, 3, 4],
+              [5, 6, 7, 8],
+              [9, 10, 11, 12]])
+
+x.flatten()
+
+a1 = x
+a1[0] = 99
+print(x)
+print(a1)
+
+a2 = x.ravel()
+a2[0] = 98
+print(x)
+print(a2)
+
+a1.reshape(4, 3)
