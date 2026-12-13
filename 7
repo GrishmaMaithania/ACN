@@ -1,176 +1,270 @@
+# 1. Linear Regression
 
-PRACTICAL 7: DYNAMIC ROUTING PROTOCOL (BGP)
-AIM:
-a) Implement BGP AS_PATH attribute.
-b) Implement BGP Local Preference attribute.
-c) Configure iBGP and eBGP.
+import matplotlib.pyplot as plt
+from scipy import stats
 
-STEP 1: CREATE THE SAME GNS3 TOPOLOGY
-Use the same 5 routers:
-R1, R2, R3, R4, R5.
+# Your data points
+x = [5, 7, 8, 7, 2, 17, 2, 9, 4, 11, 12, 9, 6]
+y = [99, 86, 87, 88, 111, 86, 103, 87, 94, 78, 77, 85, 86]
 
-Connect:
-R1-R2
-R1-R3
-R2-R4
-R3-R4
-R1-R5
-R2-R5
-R3-R5
-R4-R5
+# Perform linear regression
+slope, intercept, r, p, std_err = stats.linregress(x, y)
 
-Use the same IP addresses and loopbacks from Practical 6.
-Start routers and verify interfaces.
+# Print the results
+print("r-value:", r)
+print("p-value:", p)
+print("Standard error:", std_err)
 
-STEP 2: CONFIGURE BASIC BGP
-Use the same BGP configuration from Practical 6, Step 5, on all five routers.
+# Define regression function
+def myfunc(x):
+    return slope * x + intercept
 
-STEP 3: VERIFY BGP NEIGHBORS
-On all routers:
-show ip bgp summary
-show ip bgp
-show ip route bgp
+# Create model values
+mymodel = list(map(myfunc, x))
 
-iBGP:
-R1-R5 (AS 65001)
-R2-R4 (AS 65002)
+# Plot data points
+plt.scatter(x, y)
 
-eBGP:
-R1-R2
-R1-R3
-R2-R5
-R3-R4
-R3-R5
-R4-R5
+# Plot regression line
+plt.plot(x, mymodel, color='red')
 
-STEP 4: OBSERVE AS_PATH
-On R1:
-show ip bgp 10.2.2.2
-show ip route 10.2.2.2
+# Labels and title
+plt.xlabel('X-axis')
+plt.ylabel('Y-axis')
+plt.title('Linear Regression Example')
 
-Direct path from R2 normally has AS_PATH 65002.
-Alternate path through R3 can have AS_PATH 65003 65002.
+plt.show()
 
-STEP 5: CONFIGURE AS_PATH PREPENDING ON R4
-AS_PATH prepending adds repeated AS numbers to make a route less preferred.
+# Predict Future Values
+speed = myfunc(10)
+print(speed)
 
-On R4:
-enable
-configure terminal
 
-ip prefix-list R2-LOOPBACK seq 5 permit 10.2.2.2/32
+# 2. Predict Future Values (Separate Code)
+speed = myfunc(10)
+print(speed)
 
-route-map PREPEND-R2 permit 10
-match ip address prefix-list R2-LOOPBACK
-set as-path prepend 65002 65002 65002
-exit
 
-route-map PREPEND-R2 permit 20
-exit
+# 3. Logistic Regression
 
-router bgp 65002
-neighbor 192.168.34.3 route-map PREPEND-R2 out
+import numpy as np
+from sklearn import linear_model
 
-end
-write memory
+# Tumor sizes
+X = np.array([
+    3.78, 2.44, 2.09, 0.14, 1.72, 1.65,
+    4.92, 4.37, 4.96, 4.52, 3.69, 5.88
+]).reshape(-1, 1)
 
-STEP 6: VERIFY AS_PATH
-On R1:
-show ip bgp 10.2.2.2
+# Binary target variable
+y = np.array([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1])
 
-Check the alternate path through R3.
-It should contain repeated 65002 entries in AS_PATH.
+# Initialize model
+logr = linear_model.LogisticRegression()
 
-STEP 7: REMOVE AS_PATH PREPENDING
-On R4:
-configure terminal
-router bgp 65002
-no neighbor 192.168.34.3 route-map PREPEND-R2 out
-end
-write memory
+# Train model
+logr.fit(X, y)
 
-STEP 8: CONFIGURE LOCAL PREFERENCE
+# Predict tumor size 3.46 cm
+predicted = logr.predict(np.array([3.46]).reshape(-1, 1))
 
-Local Preference:
-Higher value is preferred.
-Used inside an AS.
+print(predicted)
 
-On R1 - Local Preference 100:
-enable
-configure terminal
+print(
+    f"The tumor of size 3.46 cm is predicted to be: "
+    f"{'malignant or Yes' if predicted[0] == 1 else 'benign or No'}"
+)
 
-ip prefix-list R3-LOOPBACK seq 5 permit 10.3.3.3/32
 
-route-map LP-100 permit 10
-match ip address prefix-list R3-LOOPBACK
-set local-preference 100
-exit
+# 4. Logistic Regression with Plot
 
-route-map LP-100 permit 20
-exit
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn import linear_model
 
-router bgp 65001
-neighbor 192.168.13.3 route-map LP-100 in
+# Tumor sizes
+X = np.array([
+    3.78, 2.44, 2.09, 0.14, 1.72, 1.65,
+    4.92, 4.37, 4.96, 4.52, 3.69, 5.88
+]).reshape(-1, 1)
 
-end
-write memory
+# Binary target variable
+y = np.array([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1])
 
-On R5 - Local Preference 200:
-enable
-configure terminal
+# Initialize model
+logr = linear_model.LogisticRegression()
 
-ip prefix-list R3-LOOPBACK seq 5 permit 10.3.3.3/32
+# Train model
+logr.fit(X, y)
 
-route-map LP-200 permit 10
-match ip address prefix-list R3-LOOPBACK
-set local-preference 200
-exit
+# Predict probabilities
+probs = logr.predict_proba(X)[:, 1]
 
-route-map LP-200 permit 20
-exit
+# Predict for 3.46 cm
+new_data = np.array([3.46]).reshape(-1, 1)
 
-router bgp 65001
-neighbor 10.10.53.3 route-map LP-200 in
+predicted = logr.predict(new_data)
+predicted_prob = logr.predict_proba(new_data)[:, 1]
 
-end
-write memory
+print(
+    f"Prediction for tumor size 3.46 cm: "
+    f"{'malignant' if predicted[0] == 1 else 'benign'}"
+)
 
-STEP 9: VERIFY LOCAL PREFERENCE
-On R1 and R5:
-show ip bgp 10.3.3.3
-show ip route 10.3.3.3
+print(f"Probability of being malignant: {predicted_prob[0]}")
 
-R1 should prefer the path carrying Local Preference 200 from R5, if earlier BGP criteria do not override it.
+# Plot
+plt.figure(figsize=(10, 6))
 
-STEP 10: REMOVE LOCAL PREFERENCE POLICIES
+plt.scatter(
+    X, y,
+    color='blue',
+    label='Original data (0: benign, 1: malignant)'
+)
 
-On R1:
-configure terminal
-router bgp 65001
-no neighbor 192.168.13.3 route-map LP-100 in
-end
-write memory
+x_values = np.linspace(0, 6, 300).reshape(-1, 1)
+y_values = logr.predict_proba(x_values)[:, 1]
 
-On R5:
-configure terminal
-router bgp 65001
-no neighbor 10.10.53.3 route-map LP-200 in
-end
-write memory
+plt.plot(
+    x_values,
+    y_values,
+    color='red',
+    label='Logistic regression curve'
+)
 
-STEP 11: FINAL VERIFICATION
-On all routers:
-show ip interface brief
-show ip bgp summary
-show ip bgp
-show ip route
-show ip route bgp
-show ip protocols
+plt.scatter(
+    new_data,
+    predicted_prob,
+    color='green',
+    marker='o',
+    label=f'3.46 cm prediction: '
+          f'{"malignant" if predicted[0] == 1 else "benign"}'
+)
 
-On R1:
-ping 10.2.2.2
-ping 10.3.3.3
-ping 10.4.4.4
-ping 10.5.5.5
+plt.xlabel('Tumor Size (cm)')
+plt.ylabel('Probability of Being Malignant')
+plt.title('Logistic Regression: Tumor Size vs. Probability of Malignancy')
 
-PRACTICAL 7 COMPLETE
+plt.legend()
+plt.show()
+
+
+# 5. Logistic Regression on Unseen Data
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn import linear_model
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report
+
+# Tumor sizes
+X = np.array([
+    3.78, 2.44, 2.09, 0.14, 1.72, 1.65,
+    4.92, 4.37, 4.96, 4.52, 3.69, 5.88
+]).reshape(-1, 1)
+
+# Binary target variable
+y = np.array([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1])
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42
+)
+
+# Initialize model
+logr = linear_model.LogisticRegression()
+
+# Train model
+logr.fit(X_train, y_train)
+
+# Predict testing data
+y_pred = logr.predict(X_test)
+
+# Evaluate model
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+print(
+    "Classification Report:\n",
+    classification_report(y_test, y_pred)
+)
+
+# Plot
+plt.figure(figsize=(10, 6))
+
+plt.scatter(
+    X, y,
+    color='blue',
+    label='Original data (0: benign, 1: malignant)'
+)
+
+x_values = np.linspace(0, 6, 300).reshape(-1, 1)
+y_values = logr.predict_proba(x_values)[:, 1]
+
+plt.plot(
+    x_values,
+    y_values,
+    color='red',
+    label='Logistic regression curve'
+)
+
+plt.xlabel('Tumor Size (cm)')
+plt.ylabel('Probability of Being Malignant')
+plt.title('Logistic Regression: Tumor Size vs. Probability of Malignancy')
+
+plt.legend()
+plt.show()
+
+# Predict on new unseen data
+unseen_data = np.array([3.46, 4.0, 2.5]).reshape(-1, 1)
+
+unseen_predictions = logr.predict(unseen_data)
+unseen_probabilities = logr.predict_proba(unseen_data)[:, 1]
+
+print(f"Predictions for unseen data: {unseen_predictions}")
+print(f"Probabilities for unseen data: {unseen_probabilities}")
+
+
+# 6. Logistic Regression - Predict Based on User Input
+
+import numpy as np
+from sklearn import linear_model
+
+# Tumor sizes
+X = np.array([
+    3.78, 2.44, 2.09, 0.14, 1.72, 1.65,
+    4.92, 4.37, 4.96, 4.52, 3.69, 5.88
+]).reshape(-1, 1)
+
+# Binary target variable
+y = np.array([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1])
+
+# Initialize model
+logr = linear_model.LogisticRegression()
+
+# Train model
+logr.fit(X, y)
+
+# Function to predict based on user input
+def predict_tumor_size():
+
+    # Get user input
+    tumor_size = float(input("Enter tumor size in cm: "))
+
+    # Reshape and predict
+    input_data = np.array([tumor_size]).reshape(-1, 1)
+
+    prediction = logr.predict(input_data)
+    probability = logr.predict_proba(input_data)[:, 1]
+
+    # Print result
+    result = 'malignant' if prediction[0] == 1 else 'benign'
+
+    print(
+        f"The tumor of size {tumor_size} cm is predicted to be: {result}"
+    )
+
+    print(f"Probability of being malignant: {probability[0]}")
+
+
+# Call function
+predict_tumor_size()
